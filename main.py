@@ -48,21 +48,28 @@ async def start(ctx):
     while not STOP_FLAG:
         try:
             msg = await control(AMOUNT_PROJECT)
-            amount_pr = len(msg)
-            for count in range(amount_pr):
-                message = msg[count]
-                await send_to_discord_and_telegram(message, ctx)
-                # await ctx.send(message)
+            if msg is not None:
+                amount_pr = len(msg)
+                for count in range(amount_pr):
+                    message = msg[count]
+                    await send_to_discord_and_telegram(message, ctx)
+                    # await ctx.send(message)
+            else:
+                print(
+                    ConsoleColors.Success
+                    + f"Msg none. {datetime.datetime.now().time()}"
+                    + ConsoleColors.Reset
+                )
         except Exception as e:
             print(
                 ConsoleColors.Success
-                + f"No new projects or error occurred while parsing. {datetime.datetime.now().time()} : "
+                + f"Error occurred while parsing. {datetime.datetime.now().time()} : "
                 + ConsoleColors.Reset
                 + ConsoleColors.Error
                 + f"{e}"
                 + ConsoleColors.Reset
             )
-        await asyncio.sleep(240)
+        await asyncio.sleep(220)
 
 
 @bot.command()
