@@ -1,22 +1,20 @@
 """Logic for processing parsing and output to main"""
 
 import asyncio
-from parsing import parsing_cryptorank, parsing_cryptofundraising
+from parsing import parsing
 from parsing import ConsoleColors
 
-old_list1 = []
-old_list2 = []
+
+
+old_list = []
 
 
 async def start_on_old_list():
     """start_on_old_list."""
     print(ConsoleColors.Warning + "start_on_old_list" + ConsoleColors.Reset)
-    new_list1 = await parsing_cryptorank(10)
-    new_list2 = await parsing_cryptofundraising(10)
-    global old_list1
-    global old_list2
-    old_list1 = new_list1
-    old_list2 = new_list2
+    new_list = await parsing(10)
+    global old_list
+    old_list = new_list
     print(ConsoleColors.Warning + "asyncio.sleep(60)" + ConsoleColors.Reset)
     await asyncio.sleep(60)
 
@@ -51,31 +49,22 @@ async def output_console(result_list):
 async def control(amount_project):
     """control."""
     amount = amount_project
-    new_list1 = await parsing_cryptorank(amount)
-    new_list2 = await parsing_cryptofundraising(amount)
-
-    global old_list1
-    global old_list2
+    new_list = await parsing(amount)
+    global old_list
     new_projects = []
-    control_old_name_cryptorank = {project[0] for project in old_list1}
-    control_old_name_cryptofundraising = {project[0] for project in old_list2}
+    control_old_name = {project[0] for project in old_list}
     # output = await output_console(old_list)
     # print(f"project: {output}")
     print(ConsoleColors.Success + "control" + ConsoleColors.Reset)
-
-    for project in new_list1:
+    print(f"control_old_name: {control_old_name}")
+    for project in new_list:
         control_name = project[0]
-        if control_name not in control_old_name_cryptorank:
+        print(f"control_name: {control_name}")
+        if control_name not in control_old_name:
             new_projects.append(project)
-            control_old_name_cryptorank.add(control_name)
-    for project in new_list2:
-        control_name = project[0]
-        if control_name not in control_old_name_cryptofundraising:
-            new_projects.append(project)
-            control_old_name_cryptofundraising.add(control_name)
+            control_old_name.add(control_name)
     if new_projects:
-        old_list1 = new_list1
-        old_list2 = new_list2
+        old_list = new_list
         result = await output_console(new_projects)
         print(ConsoleColors.Warning + "new_projects" + ConsoleColors.Reset)
         return result

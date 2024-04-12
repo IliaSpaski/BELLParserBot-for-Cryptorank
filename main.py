@@ -8,22 +8,28 @@ from dotenv import load_dotenv
 from discord.ext import commands
 from logic import control, start_on_old_list
 from parsing import ConsoleColors
+from telegram import Bot
 
 
-
-# Load environment variables from token.env
 load_dotenv("token.env")
 
-# Access the token variable
 TOKEN = os.getenv("TOKEN")
-
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 STOP_FLAG = False
 AMOUNT_PROJECT = 10
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix="$", intents=intents)
+bot = commands.Bot(command_prefix="%", intents=intents)
+telegram_bot = Bot(token=TELEGRAM_TOKEN)
+
+
+async def send_to_discord_and_telegram(message, ctx):
+    """Send message to Discord and Telegram."""
+    await ctx.send(message)
+    await telegram_bot.send_message(chat_id=TELEGRAM_CHAT_ID, text=message)
 
 
 @bot.event
@@ -45,17 +51,18 @@ async def start(ctx):
             amount_pr = len(msg)
             for count in range(amount_pr):
                 message = msg[count]
-                await ctx.send(message)
-        except Exception:
+                await send_to_discord_and_telegram(message, ctx)
+                # await ctx.send(message)
+        except Exception as e:
             print(
                 ConsoleColors.Success
                 + f"No new projects or error occurred while parsing. {datetime.datetime.now().time()} : "
                 + ConsoleColors.Reset
                 + ConsoleColors.Error
-                + f"{Exception}"
+                + f"{e}"
                 + ConsoleColors.Reset
             )
-        await asyncio.sleep(120)
+        await asyncio.sleep(240)
 
 
 @bot.command()

@@ -38,149 +38,9 @@ async def parsing_investors(session, project_link):
             + ConsoleColors.Reset
         )
         return None
-    
 
 
-async def parsing_info(session, project_link):
-    """parsing_investors."""
-    info = []
-    link = project_link
-    url = f"https://crypto-fundraising.info{link}"
-    try:
-        async with session.get(url) as response:
-            if response.status == 200:
-                html = await response.text()
-                soup = BeautifulSoup(html,"html.parser")
-  
-                
-                project_date = soup.find_all("div", class_="raisedin")
-                
-                
-                
-                funding_amount = soup.find("div", class_="raisedinvalue").get_text(strip=True)
-
-                funding_round = soup.find("div", class_="roundtype")
-                funding_round = (
-                    funding_round.text if funding_round else "N/A"
-                )
-
-                project_twitter_rating = "N/A"
-
-                category = soup.find("div", class_="cats-wrap").get_text(strip=True)
-
-                investors_list = []
-
-                investors = soup.find_all('a', class_='investlogo-newrised')   
-                print(f"investors: {investors}")          
-                for count in investors:
-                    title_text = count.get('title')
-                    investors_list.append(title_text)
-
-                investments = soup.find("h2", class_="sprojh2 iftotis")
-                total_investments = investments.find_all("span", class_="abbrusd numeric")
-                
-                # twitter_link = "N/A"
-
-                links = soup.find("div", class_="links-wrap")
-                print(f"links: {links}")
-                twitter_link = links.find_all('a', class_='investlogo-newrised')
-                for count in twitter_link:
-                    if count["href"].startswith("https://twitter.com"):
-                        twitter_link = count["href"]
-                        break
-                    else:
-                        twitter_link = "N/A"
-
-                full_project_link = f"https://crypto-fundraising.info/{project_link}"
-
-                
-                info = [project_date, funding_amount, funding_round, project_twitter_rating, category, investors_list, total_investments, twitter_link, full_project_link]
-
-               
-                return info
-            else:
-                print(f"Failed to parse data. Status code: {response.status}")
-    except aiohttp.ClientError as e:
-        print(
-            ConsoleColors.Error
-            + f"Failed to fetch data from Cryptorank API: {url}, {e}, {datetime.datetime.now().time()}"
-            + ConsoleColors.Reset
-        )
-        return None
-
-
-    
-async def parsing_cryptofundraising(amount_project):
-    amount = amount_project
-    count = 0
-    result_list = []
-    async with aiohttp.ClientSession() as session:
-        async with session.get("https://crypto-fundraising.info/deal-flow/?") as response:
-            if response.status == 200:
-                html = await response.text()
-                soup = BeautifulSoup(html,"html.parser")
-                print(
-                    ConsoleColors.Success
-                    + f"parsing cryptofundraising on {datetime.datetime.now().time()}"
-                    + ConsoleColors.Reset
-                )
-                for cell in soup.find_all(
-                    "div", class_="hp-table-row hpt-data"
-                ):
-                    # print(f"cell {count})
-                    project_name = cell.find(
-                        "h5", class_="cointitle"
-                    ).get_text(strip=True)
-                    project_link = cell.find("a", class_="t-project-link")["href"]
-
-                    info = await parsing_info(session, project_link)
-
-                    project_date = info[0]
-                    funding_amount = info[1]
-                    funding_round = info[2]
-                    project_twitter_rating = info[3]
-                    category = info[4]
-                    investors_list = info[5]
-                    total_investments = info[6]
-                    twitter_link = info[7]
-                    full_project_link = info[8]
-
-                    output_list = [
-                        project_name,
-                        project_date,
-                        funding_amount,
-                        funding_round,
-                        project_twitter_rating,
-                        category,
-                        investors_list,
-                        total_investments,
-                        twitter_link,
-                        full_project_link
-                    ]
-                    result_list.append(output_list)
-
-                    count += 1
-                    await asyncio.sleep(1)
-                    if count == amount:
-                        break
-
-                print(
-                    ConsoleColors.Success
-                    + f"parsing cryptofundraising off {datetime.datetime.now().time()}"
-                    + ConsoleColors.Reset
-                )
-                print(result_list)
-                return result_list
-            else:
-                print(
-                    ConsoleColors.Error
-                    + f"Failed to fetch data from https://cryptorank.io/funding-rounds. Status code: {response.status} {datetime.datetime.now().time()}"
-                    + ConsoleColors.Reset
-                )
-                
-
-
-async def parsing_cryptorank(amount_project):
+async def parsing(amount_project):
     """parsing."""
     amount = amount_project
     count = 0
@@ -284,7 +144,7 @@ async def parsing_cryptorank(amount_project):
                     result_list.append(output_list)
 
                     count += 1
-                    await asyncio.sleep(1)
+                    await asyncio.sleep(3)
                     if count == amount:
                         break
 
