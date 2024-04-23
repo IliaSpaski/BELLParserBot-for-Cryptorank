@@ -145,6 +145,7 @@ async def parsing(amount_project):
 
                     count += 1
                     await asyncio.sleep(6)
+
                     if count == amount:
                         break
 
