@@ -7,6 +7,7 @@ from parsing import ConsoleColors
 
 
 old_list = []
+week_list = []
 
 
 async def start_on_old_list():
@@ -18,9 +19,17 @@ async def start_on_old_list():
     print(ConsoleColors.Warning + "asyncio.sleep(60)" + ConsoleColors.Reset)
     await asyncio.sleep(60) 
 
+# def escape_string(string):
+#     """start_on_old_list."""
+#     chars_to_replace = "\\()_`*{}[]<>#+-.!|"
+#     for char in chars_to_replace:
+#         string = string.replace(char, f"\\{char}" ).replace(",", "")
+
+#     return string
+
 def escape_string(string):
     """start_on_old_list."""
-    chars_to_replace = "\\()_`*{}[]<>#+-.!|"
+    chars_to_replace = "\\_`*{}<>#+-.!|"
     for char in chars_to_replace:
         string = string.replace(char, f"\\{char}" ).replace(",", "")
 
@@ -45,14 +54,25 @@ async def output_console(result_list):
         twitter_link = result_list[count][8]
         project_link = result_list[count][9]
 
+        # result = ""
+        # for investor in investors_list:
+        #     result += str(investor) + "; "
+
+
         result = ""
         for investor in investors_list:
-            result += str(investor) + "; "
+            investor_info = f"{investor['name']}: {investor['tier']}; "
+            result += investor_info
+
+        result_tg = ""
+        for investor in investors_list:
+            investor_info_tg = f"[{investor['name']}](https://cryptorank.io/funds/{investor['slug']}/rounds); "
+            result_tg += investor_info_tg
 
         output_result = f" **Название проекта:** {project_name}\n**Дата:** {project_date}\n**Сумма финансирования:** {funding_amount}\n**Тип финансирования:** {funding_round}\n**Оценка Twitter:** {project_twitter_rating}\n**Категория проекта:** {category}\n**Всего инвестиций проекта:** {total_investments}\n**Twitter:** <{twitter_link}> \n**Ссылка проекта:** <{project_link}>\n**Инвестора:**\n{result}\n------------------------------------------------\n"
         output_list.append(output_result)
         # output_result_tg = f"Название проекта: {project_name}\nДата {project_date}\nСумма финансирования: {funding_amount}\nТип финансирования:  {funding_round}\n Оценка Twitter:  {project_twitter_rating}\n Категория проекта:  {category}\n Всего инвестиций проекта:  {total_investments}\n Twitter:  <{twitter_link}> \n Ссылка проекта:  <{project_link}>\n Инвестора: {result}\n------------------------------------------------\n"
-        output_result_tg = f"*Эмодзи проекта* [{project_name}]({project_link}):\n\nИнвестиция: {funding_amount}\nЭтап: {category}\nИнвестора: {escape_string(result)}\n\nДата {project_date}\n\n\\#Blockchain\\_Infrastructure \nСсылки на мои паблики\n"
+        output_result_tg = f"*Эмодзи проекта* [{project_name}]({project_link}):\n\nИнвестиция: {funding_amount}\nЭтап: {category}\nИнвестора: {escape_string(result_tg)}\n\nДата {project_date}\n\n\\#Blockchain\\_Infrastructure \nСсылки на мои паблики\n"
         output_list_tg.append(output_result_tg)
     return output_list, output_list_tg  
 
@@ -65,7 +85,7 @@ async def control(amount_project):
     # print(f"project new_list: {new_list}")
     global old_list
     new_projects = []
-    # new_projects = [['RWA Inc', '15 Apr', '$ 1,175,000', 'Private Token Sale', '1', 'Blockchain Service', ['Maven Capital, (3)', 'DuckDAO, (3)', 'Castrum Capital, (3)', 'Decubate, (3)', 'Unreal Capital, (4)', 'Sky Gardians Capital, (4)', 'Undefined Capital, (4)', 'Elliot Hagemeijer, (None)'], '$ 1.18M', 'https://twitter.com/RWA_Inc_', 'https://cryptorank.io/ico/rwa-inc'], ['Avalon', '15 Apr', '$ 10,000,000', 'Undisclosed', '26', 'GameFi', ['Delphi Digital, (1)', 'Coinbase Ventures, (1)', 'Hashed Fund, (2)', 'Mechanism Capital, (2)', 'Bitkraft Ventures, (2)', 'Morningstar Ventures, (2)', 'Merit Circle, (2)', 'Yield Guild Games (YGG), (2)', 'Foresight Ventures, (3)', 'GuildFi, (3)'], '$ 23.00M', 'https://twitter.com/avalon', 'https://cryptorank.io/ico/avalon']]
+    # new_projects = [['Iskra', '23 Apr', 'N/A', 'Strategic', 'N/A', 'GameFi', [{'name': 'Animoca Brands', 'slug': 'animoca-brands', 'tier': 2}, {'name': 'Krust', 'slug': 'krustuniverse', 'tier': 4}, {'name': 'Wemade  ', 'slug': 'wemade', 'tier': 3}, {'name': 'Kakao Investment', 'slug': 'kakaoinvestment', 'tier': 4}, {'name': 'Neowiz', 'slug': 'neowiz', 'tier': 5}], '$ 34.15M', 'https://twitter.com/iskra_world', 'https://cryptorank.io/ico/iskra'], ['Prime Intellect', '23 Apr', '$ 5,500,000', 'Seed', 'N/A', 'Blockchain Service', [{'name': 'CoinFund', 'slug': 'coin-fund', 'tier': 2}, {'name': 'Distributed Global', 'slug': 'distributedglobal', 'tier': 2}, {'name': 'Collab+Currency', 'slug': 'collab-currency', 'tier': 3}, {'name': 'Protocol Labs', 'slug': 'protocol-labs', 'tier': 3}, {'name': 'Compound Labs', 'slug': 'compound-labs', 'tier': 3}, {'name': 'Scott Moore', 'slug': 'scott-moore', 'tier': 4}, {'name': 'Andrew Kang', 'slug': 'andrew-kang', 'tier': None}, {'name': 'Joe Lallouz', 'slug': 'joe-lallouz', 'tier': None}, {'name': 'Erik Voorhees', 'slug': 'erik-voorhees', 'tier': None}, {'name': 'dcbuilder.eth', 'slug': 'dcbuilder-eth', 'tier': None}, {'name': 'Riva Tez', 'slug': 'riva-tez', 'tier': None}, {'name': 'Benjamin Fielding', 'slug': 'fenbielding', 'tier': None}], '$ 5.50M', '', 'https://cryptorank.io/ico/prime-intellect']]
     control_old_name = {project[0] for project in old_list}
     # output = await output_console(old_list)
     # print(f"project: {output}")
@@ -80,7 +100,13 @@ async def control(amount_project):
     if new_projects:
         old_list = new_list
         result, result_tg = await output_console(new_projects)
+        week_list.append(new_projects)
         print(ConsoleColors.Warning + "new_projects" + ConsoleColors.Reset)
         return result, result_tg
     else:
         return None, None
+
+async def week_control():
+    """week_control."""
+    result, result_tg = await output_console(week_list)
+    return result, result_tg
