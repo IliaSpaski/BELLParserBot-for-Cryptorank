@@ -3,6 +3,7 @@
 import os
 import datetime
 import asyncio
+import time
 import discord
 import schedule
 from dotenv import load_dotenv
@@ -19,6 +20,8 @@ TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 STOP_FLAG = False
 AMOUNT_PROJECT = 10
+week_msg = []
+week_msg_tg = []
 intents = discord.Intents.default()
 intents.message_content = True
 
@@ -40,32 +43,45 @@ async def on_ready():
     """on_ready."""
     print(f"We have logged in as {bot.user}")
 
+async def sunday_task():
+    """sunday_task."""
+    global week_msg
+    global week_msg_tg
+    week_msg, week_msg_tg = await week_control()
+    return week_msg, week_msg_tg
 
+
+    
 @bot.command()
 async def start(ctx):
     """start."""
     await ctx.send("I'm starting!")
     global STOP_FLAG
+    global week_msg
+    global week_msg_tg
     STOP_FLAG = False
     await start_on_old_list()
     while not STOP_FLAG:
         try:
-            # week_msg, week_msg_tg = schedule.every().sunday.do(await week_control())
+            schedule.every().sunday.do(lambda: asyncio.create_task(sunday_task()))
             msg, msg_tg = await control(AMOUNT_PROJECT)
             if msg is not None:
                 amount_pr = len(msg)
                 for count in range(amount_pr):
                     message = msg[count]
                     message_tg = msg_tg[count]
-                    msg =""
+                    msg1 = ""
+                    await send_to_discord_and_telegram(msg1, message, message_tg, ctx)
+            if week_msg is not None:
+                amount_pr = len(week_msg)
+                for count in range(amount_pr):
+                    message = week_msg[count]
+                    message_tg = week_msg_tg[count]
+
+                    msg ="`*!!! RESULT FOR WEEK:*`\n\n"
                     await send_to_discord_and_telegram(msg, message, message_tg, ctx)
-            # if week_msg is not None:
-            #     amount_pr = len(week_msg)
-            #     for count in range(amount_pr):
-            #         message = week_msg[count]
-            #         message_tg = week_msg_tg[count]
-            #         msg ="Result for week:\n"
-            #         await send_to_discord_and_telegram(msg, message, message_tg, ctx)
+                    week_msg = []
+                    week_msg_tg = []
             else:
                 print(
                     ConsoleColors.Success
