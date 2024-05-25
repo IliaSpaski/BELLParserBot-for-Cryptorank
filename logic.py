@@ -61,6 +61,10 @@ async def output_console(result_list):
         twitterscore_joined = result_list[count][11]
         twitterscore_arr_tags = result_list[count][12]
 
+
+        if total_investments == "N/A":
+            total_investments = funding_amount
+
         result = ""
         for investor in investors_list:
             investor_info = f"{investor['name']}: {investor['tier']}; "
@@ -87,7 +91,7 @@ async def output_console(result_list):
         # output_result_tg = f"Название проекта: {project_name}\nДата {project_date}\nСумма финансирования: {funding_amount}\nТип финансирования:  {funding_round}\n Оценка Twitter:  {project_twitter_rating}\n Категория проекта:  {category}\n Всего инвестиций проекта:  {total_investments}\n Twitter:  <{twitter_link}> \n Ссылка проекта:  <{project_link}>\n Инвестора: {result}\n------------------------------------------------\n"
 
         # output_result_tg = f"*[{escape_string(project_name)}]({project_link})*\n\n*__FUNDRAISING:__*\n  *Привлекли* {escape_string(funding_amount)}\n  *Всего собрано:* {escape_string(total_investments)}\n  *Этап:* {category}\n  *Инвестора:* _{escape_string(result_tg)}_\n\n*__TWITTER:__*\n  *Twitter Score:* {escape_string(project_twitter_rating)}\n  *Регистрация в твиттере:* {twitterscore_joined}\n  *Подписчиков \\(X\\):* {escape_string(twitterscore_followers)}\n_{escape_string_brackets(result_twitterscore_tg)}_\n \n*Дата:* {project_date}\n\\#Blockchain\\_Infrastructure \n\n* [Main Channel](https://t\\.me/jspralpha) \\| [Admin](https://t\\.me/jasper_b3ll) \\| Место для спонсора*\n"
-        output_result_tg = f"*[{escape_string(project_name)}]({project_link})*\n\n*__FUNDRAISING:__*\n  *Привлекли* {escape_string(funding_amount)}\n  *Всего собрано:* {escape_string(total_investments)}\n  *Этап:* {category}\n  *Инвестора:* _{escape_string(result_tg)}_\n\n*__TWITTER:__*\n  *Twitter Score:* {escape_string(project_twitter_rating)}\n  *Регистрация в твиттере:* {twitterscore_joined}\n  *Подписчиков \\(X\\):* {escape_string(twitterscore_followers)}\n_{escape_string_brackets(result_twitterscore_tg)}_\n \n*Дата:* {project_date}\n\\#Blockchain\\_Infrastructure \n"
+        output_result_tg = f"*[{escape_string(project_name)}]({project_link})*\n\n*__FUNDRAISING:__*\n  *Привлекли* {escape_string(funding_amount)}\n  *Всего собрано:* {escape_string(total_investments)}\n  *Этап:* {funding_round}\n  *Инвестора:* _{escape_string(result_tg)}_\n\n*__TWITTER:__*\n  *Twitter Score:* {escape_string(project_twitter_rating)}\n  *Регистрация в твиттере:* {twitterscore_joined}\n  *Подписчиков \\(X\\):* {escape_string(twitterscore_followers)}\n_{escape_string_brackets(result_twitterscore_tg)}_\n \n*Дата:* {project_date}\n\\#{category} \n"
         output_list_tg.append(output_result_tg)
 
     return output_list, output_list_tg
