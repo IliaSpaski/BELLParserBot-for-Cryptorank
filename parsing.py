@@ -95,33 +95,50 @@ async def parsing_twitterscore(session, twitter_link):
                 html = await response.text()
                 soup = BeautifulSoup(html, "html.parser")
 
-                followers = soup.find_all("span", class_="more-info-data")[0].get_text(strip=True)
-                joined = soup.find_all("span", class_="more-info-data")[1].get_text(strip=True)
+                followers = soup.find_all("span", class_="more-info-data")[0].get_text(
+                    strip=True
+                )
+                joined = soup.find_all("span", class_="more-info-data")[1].get_text(
+                    strip=True
+                )
                 result_parsing_twitterscore.append(followers)
                 result_parsing_twitterscore.append(joined)
 
-                url_top_followers = f"https://twitterscore.io/twitter/{link}/topFollowers/"
+                url_top_followers = (
+                    f"https://twitterscore.io/twitter/{link}/topFollowers/"
+                )
 
                 async with session.get(url_top_followers) as response:
                     if response.status == 200:
                         html = await response.text()
                         soup = BeautifulSoup(html, "html.parser")
 
-                        top_followers_div = soup.find("div", class_="content-wrapper d-flex-c")
+                        top_followers_div = soup.find(
+                            "div", class_="content-wrapper d-flex-c"
+                        )
 
                         if top_followers_div != None:
 
-                            tags_blocks = top_followers_div.find_all('div', class_='tags-block')
-                            
+                            tags_blocks = top_followers_div.find_all(
+                                "div", class_="tags-block"
+                            )
+
                             result_parsing_top_followers = []
 
                             for block in tags_blocks:
-                                buttons = block.find_all('button', class_='overview-tags-list-item')
+                                buttons = block.find_all(
+                                    "button", class_="overview-tags-list-item"
+                                )
                                 for button in buttons:
-                                    text = ' '.join(span.get_text() for span in button.find_all('span'))
+                                    text = " ".join(
+                                        span.get_text()
+                                        for span in button.find_all("span")
+                                    )
                                     result_parsing_top_followers.append(text)
 
-                            result_parsing_twitterscore.append(result_parsing_top_followers)
+                            result_parsing_twitterscore.append(
+                                result_parsing_top_followers
+                            )
                         else:
                             print(
                                 ConsoleColors.Error
@@ -134,7 +151,7 @@ async def parsing_twitterscore(session, twitter_link):
                             + f"Failed to parse topFollowers. Status code: {response.status}"
                             + ConsoleColors.Reset
                         )
-                
+
                 return result_parsing_twitterscore
             else:
                 print(
@@ -167,6 +184,7 @@ async def parsing(amount_project):
                     + f"parsing on {datetime.datetime.now().time()}"
                     + ConsoleColors.Reset
                 )
+                
                 for cell in soup.find_all("tr", class_=data["investor_block"]):
                     # print(f"cell {count}")
                     project_name = cell.find(
@@ -218,7 +236,7 @@ async def parsing(amount_project):
                                     "p", class_=data["category_block"]
                                 ).get_text(strip=True)
                                 # print("23")
-                                
+
                                 custom_filename = (
                                     f'{project_link.replace("/ico/","")}.png'
                                 )
@@ -230,7 +248,7 @@ async def parsing(amount_project):
                                 img_tag = soup.find("img", class_=data["img_tag_block"])
                                 # print("img_tag")
                                 # print(img_tag)
-                                 
+
                                 if img_tag:
                                     img_src = img_tag.get("src")
 
@@ -269,14 +287,21 @@ async def parsing(amount_project):
                     twitter_url = url.replace("ico", "price")
                     twitterscore_list = []
 
-                    twitterscore_followers = "N/A"  
+                    twitterscore_followers = "N/A"
                     twitterscore_joined = "N/A"
                     twitterscore_arr_tags = []
                     async with session.get(twitter_url) as response:
                         if response.status == 200:
                             twitter_link = ""
+                            link_website = "N/A"
                             html = await response.text()
                             soup = BeautifulSoup(html, "html.parser")
+
+                            
+                            link_website = soup.find_all(
+                                "a", class_="sc-f910907-0 eQRIpA"
+                            )[0]["href"]                       
+
                             links = soup.find_all("a", class_="sc-f910907-0 eQRIpA")
                             for link in links:
                                 if link["href"].startswith("https://twitter.com"):
@@ -313,10 +338,11 @@ async def parsing(amount_project):
                         investors_list,
                         total_investments,
                         twitter_link,
+                        link_website,
                         full_project_link,
                         twitterscore_followers,
                         twitterscore_joined,
-                        twitterscore_arr_tags
+                        twitterscore_arr_tags,
                     ]
                     result_list.append(output_list)
 

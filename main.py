@@ -25,7 +25,7 @@ week_msg_tg = []
 intents = discord.Intents.default()
 intents.message_content = True
 
-bot = commands.Bot(command_prefix="%", intents=intents)
+bot = commands.Bot(command_prefix="$", intents=intents)
 aiogram_bot = Bot(token=TELEGRAM_TOKEN)
 
 
@@ -63,7 +63,7 @@ async def start(ctx):
     await start_on_old_list()
     while not STOP_FLAG:
         try:
-            schedule.every().sunday.do(lambda: asyncio.create_task(sunday_task()))
+            # schedule.every().sunday.do(lambda: asyncio.create_task(sunday_task()))
             msg, msg_tg = await control(AMOUNT_PROJECT)
             if msg is not None:
                 amount_pr = len(msg)
@@ -99,7 +99,6 @@ async def start(ctx):
                 + ConsoleColors.Reset
             )
         await asyncio.sleep(220)
-
 
 @bot.command()
 async def stop(ctx):
